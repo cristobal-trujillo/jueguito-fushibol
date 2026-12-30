@@ -1,0 +1,72 @@
+name: art
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["art/**", ".github/workflows/art.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: art-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+
+      - name: Leer la versión fijada de Blender
+        run: cat art/blender/blender.env >> "$GITHUB_ENV"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: ~/blender.tar.xz
+          key: blender-${{ env.BLENDER_SHA256 }}
+
+      - name: Descargar Blender
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: curl -fL --retry 3 -o ~/blender.tar.xz "$BLENDER_URL"
+
+      - name: Verificar SHA-256 e instalar
+        run: |
+          echo "$BLENDER_SHA256  $HOME/blender.tar.xz" | sha256sum --check --strict
+          mkdir -p ~/blender
+          tar -xJf ~/blender.tar.xz -C ~/blender --strip-components=1
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libgl1 libsm6 libxext6 libxfixes3 libxi6 libxkbcommon0 libxrender1 libxxf86vm1
+          ~/blender/blender --background --version
+
+      - name: Generar modelos y vistas previas
+        run: >
+          ~/blender/blender --background --factory-startup --python-exit-code 1
+          --python art/blender/build_all.py -- --out build/art
+
+      - name: Validar los FBX
+        run: >
+          ~/blender/blender --background --factory-startup --python-exit-code 1
+          --python art/tests/validate_fbx.py -- --dir build/art/models
+
+      - name: Comparar con los FBX aprobados
+        run: |
+          for f in build/art/models/*.fbx; do
+            approved="game/Assets/_Project/Art/Models/$(basename "$f")"
+            if cmp -s "$f" "$approved"; then
+              echo "Igual al aprobado: $(basename "$f")"
+            else
+              echo "::warning::$(basename "$f") difiere del aprobado en el repositorio. Revisa la vista previa y actualízalo."
+            fi
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arte
+          path: build/art
+          retention-days: 14
+          if-no-files-found: error
