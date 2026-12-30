@@ -17,7 +17,7 @@
 7. **Prueba del ejecutable.** Un runner de Windows abre el .exe con `-smokeTest`, guarda una
    captura y exige ver los tres marcadores. Usa Direct3D 11 por software porque no hay GPU, así
    que no sirve para medir rendimiento.
-8. **Fork.** Los pull requests de forks no ejecutan Unity, porque no reciben secretos.
-9. **Cuotas.** GitHub Free incluye 2.000 minutos al mes y 500 MB de artefactos en repositorios
-   privados, y 10 GB de Git LFS. La compilación corre al integrar en `main` o a mano, y los
-   artefactos caducan entre 3 y 14 días.
+8. **Forks.** Los pull requests de forks no ejecutan Unity, porque no reciben secretos.
+9. **Repositorio público y cuotas.** Cristobal decidió dejarlo público. En repositorios públicos los
+   minutos de los runners estándar de GitHub Actions son gratuitos; Git LFS incluye 10 GB. Los
+   artefactos caducan entre 3 y 14 días. Los secretos no se muestran ni llegan a los forks.
