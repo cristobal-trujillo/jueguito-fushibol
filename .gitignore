@@ -1,0 +1,22 @@
+# Unity
+/game/[Ll]ibrary/
+/game/[Tt]emp/
+/game/[Oo]bj/
+/game/[Ll]ogs/
+/game/[Bb]uild*/
+/game/[Uu]ser[Ss]ettings/
+/game/*.csproj
+/game/*.sln
+/game/*.slnx
+/game/.vs/
+/game/.idea/
+# Compilaciones y resultados
+/build/
+/artifacts/
+# Licencias de Unity: nunca al repositorio
+*.ulf
+*.alf
+# Blender y Python
+*.blend
+*.blend1
+__pycache__/
