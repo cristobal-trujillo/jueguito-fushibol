@@ -1,0 +1,6 @@
+{
+    "name": "JF.Gameplay",
+    "rootNamespace": "JueguitoFushibol.Gameplay",
+    "references": ["JF.Core"],
+    "autoReferenced": false
+}
