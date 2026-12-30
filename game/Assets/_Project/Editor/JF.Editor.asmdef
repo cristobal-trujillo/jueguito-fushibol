@@ -1,0 +1,13 @@
+{
+    "name": "JF.Editor",
+    "rootNamespace": "JueguitoFushibol.EditorTools",
+    "references": [
+        "JF.Core",
+        "JF.Gameplay",
+        "JF.UI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
